@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Requests;
+use App\Enums\ObjectionClassification;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 class StoreComplaintFormRequest extends FormRequest
@@ -27,7 +28,8 @@ class StoreComplaintFormRequest extends FormRequest
             'ownership_share' => ['required', Rule::in(['full', 'from_75_to_100', 'from_50_to_75', 'less_than_50'])],
             'objection_reason' => ['required', 'string', 'max:5000'],
             'internal_classification' => ['nullable', 'array'],
-            'internal_classification.*' => ['string', 'max:100']
+            'internal_classification.reason_code' => ['nullable', Rule::enum(ObjectionClassification::class)],
+            'tablet_id' => ['nullable', 'string', 'max:150']
         ];
     }
 }

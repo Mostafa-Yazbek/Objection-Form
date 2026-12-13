@@ -26,7 +26,7 @@ class ComplaintFormService
     public function update(ComplaintForm $form, array $data, int $userId): ComplaintForm
     {
         return DB::transaction(function () use ($form, $data, $userId) {
-            abort_unless($form->status === ComplaintStatus::DRAFT, 422, 'Only draft forms can be edited');
+            abort_unless($form->status === ComplaintStatus::DRAFT || auth()->user()?->isSuperAdmin(), 422, 'Only draft forms can be edited');
             $old = $form->toArray();
             $locations = $data['location_ids'] ?? null;
             unset($data['location_ids']);
@@ -46,13 +46,16 @@ class ComplaintFormService
             abort_unless($form->status === ComplaintStatus::DRAFT, 422, 'Only draft forms can be submitted');
             abort_unless($form->attachments()->where('type', 'identity_document')->exists(), 422, 'Identity document is required');
             $old = $form->toArray();
-            $form->update(['status' => ComplaintStatus::SUBMITTED, 'submitted_at' => now(), 'received_by' => $userId]);
-            $this->audit->record('complaint_submitted', $form, $old, $form->fresh()->toArray());
+            $form->update(['status' => ComplaintStatus::SUBMITTED, 'submitted_at' => now(), 'archived_at' => now(), 'archived_by' => $userId, 'received_by' => $userId]);
+            $this->audit->record('complaint_submitted_and_archived', $form, $old, $form->fresh()->toArray());
             return $form->load('locations');
         });
     }
     public function nextFormNumber(): string
     {
-        return now()->format('YmdHis') . '-' . str()->upper(str()->random(6));
+        do {
+            $number = now()->format('YmdHis') . '-' . str()->upper(str()->uuid()->toString());
+        } while (ComplaintForm::where('form_number', $number)->exists());
+        return $number;
     }
 }

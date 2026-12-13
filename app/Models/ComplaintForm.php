@@ -14,38 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ComplaintForm extends Model
 {
     use HasUuids, HasFactory;
-    protected $fillable = [
-        'form_number',
-        'first_name',
-        'family_name',
-        'father_name',
-        'mother_name',
-        'national_id',
-        'identity_document_type',
-        'applicant_capacity',
-        'phone',
-        'current_address',
-        'property_number',
-        'property_type',
-        'ownership_share',
-        'objection_reason',
-        'internal_classification',
-        'status',
-        'created_by',
-        'received_by',
-        'submitted_at',
-        'printed_at'
-    ];
-    protected $casts = [
-        'identity_document_type' => DocumentType::class,
-        'applicant_capacity' => ApplicantCapacity::class,
-        'property_type' => PropertyType::class,
-        'ownership_share' => OwnershipShare::class,
-        'status' => ComplaintStatus::class,
-        'submitted_at' => 'datetime',
-        'printed_at' => 'datetime',
-        'internal_classification' => 'encrypted:array'
-    ];
+    protected $fillable = ['form_number', 'first_name', 'family_name', 'father_name', 'mother_name', 'national_id', 'identity_document_type', 'applicant_capacity', 'phone', 'current_address', 'property_number', 'property_type', 'ownership_share', 'objection_reason', 'internal_classification', 'tablet_id', 'status', 'created_by', 'received_by', 'submitted_at', 'printed_at', 'archived_at', 'archived_by'];
+    protected $casts = ['identity_document_type' => DocumentType::class, 'applicant_capacity' => ApplicantCapacity::class, 'property_type' => PropertyType::class, 'ownership_share' => OwnershipShare::class, 'status' => ComplaintStatus::class, 'submitted_at' => 'datetime', 'printed_at' => 'datetime', 'archived_at' => 'datetime', 'internal_classification' => 'encrypted:array'];
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -53,6 +23,10 @@ class ComplaintForm extends Model
     public function receiver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by');
+    }
+    public function archiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'archived_by');
     }
     public function locations(): BelongsToMany
     {
