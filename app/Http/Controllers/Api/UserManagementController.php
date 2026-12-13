@@ -12,7 +12,7 @@ class UserManagementController extends Controller
     public function index(Request $request)
     {
         $users = User::query()->select(['id', 'name', 'email', 'role', 'is_active', 'created_at'])->latest()->paginate(min((int) $request->input('per_page', 20), 100));
-        return ApiResponse::success($users->items(), 'Users', ['current_page' => $users->currentPage(), 'last_page' => $users->lastPage(), 'per_page' => $users->perPage(), 'total' => $users->total()]);
+        return ApiResponse::success($users->items(), 'Users', 200, ['current_page' => $users->currentPage(), 'last_page' => $users->lastPage(), 'per_page' => $users->perPage(), 'total' => $users->total()]);
     }
     public function store(UserStoreRequest $request)
     {

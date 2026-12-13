@@ -33,13 +33,14 @@ class StatisticsService
         return (clone $query)->select($column, DB::raw('COUNT(*) as count'))->groupBy($column)->orderByDesc('count')->get()->map(function ($row) use ($column, $labels) {
             $value = $row->{$column};
             $value = $value instanceof \BackedEnum ? $value->value : $value;
-            return ['value' => $value, 'label' => $labels[$value] ?? $value, 'count' => (int) $row->count];
-        })->values()->all();
+            return ['value' => $value, 'label' => $labels[$value] ?? $value, 'count' => (int) $row->count]; })->values()->all();
     }
     private function attachments(Carbon $start, Carbon $end): array
     {
         $labels = ['identity_document' => 'وثيقة إثبات الشخصية', 'ownership_proof' => 'إخراج قيد عقاري أو إثبات ملكية', 'power_of_attorney' => 'وكالة كاتب عدل', 'family_statement' => 'بيان عائلي'];
-        return Attachment::query()->whereHas('complaintForm', fn($q) => $q->whereNotNull('archived_at')->whereBetween('archived_at', [$start, $end]))->select('type', DB::raw('COUNT(*) as count'))->groupBy('type')->orderByDesc('count')->get()->map(fn($row) => ['value' => $row->type, 'label' => $labels[$row->type] ?? $row->type, 'count' => (int) $row->count])->values()->all();
+        return Attachment::query()->whereHas('complaintForm', fn($q) => $q->whereNotNull('archived_at')->whereBetween('archived_at', [$start, $end]))->select('type', DB::raw('COUNT(*) as count'))->groupBy('type')->orderByDesc('count')->get()->map(function ($row) use ($labels) {
+            $value = $row->type instanceof \BackedEnum ? $row->type->value : $row->type;
+            return ['value' => $value, 'label' => $labels[$value] ?? $value, 'count' => (int) $row->count]; })->values()->all();
     }
     private function objectionReasons(Carbon $start, Carbon $end): array
     {
@@ -48,10 +49,7 @@ class StatisticsService
             foreach ($forms as $form) {
                 $code = $form->internal_classification['reason_code'] ?? null;
                 if ($code) {
-                    $counts[$code] = ($counts[$code] ?? 0) + 1;
-                }
-            }
-        }, 'id');
+                    $counts[$code] = ($counts[$code] ?? 0) + 1; } } }, 'id');
         return collect($counts)->map(fn($count, $code) => ['value' => $code, 'label' => ObjectionClassification::tryFrom($code)?->label() ?? $code, 'count' => $count])->sortByDesc('count')->values()->all();
     }
     private function byEmployee(Carbon $start, Carbon $end): array

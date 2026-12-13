@@ -26,7 +26,7 @@ class ComplaintFormController extends Controller
             $query->where('tablet_id', $request->string('tablet_id'));
         }
         $forms = $query->latest()->paginate(min((int) $request->input('per_page', 20), 100));
-        return ApiResponse::success(ComplaintFormResource::collection($forms->items()), 'Forms', ['current_page' => $forms->currentPage(), 'last_page' => $forms->lastPage(), 'per_page' => $forms->perPage(), 'total' => $forms->total()]);
+        return ApiResponse::success(ComplaintFormResource::collection($forms->items()), 'Forms', 200, ['current_page' => $forms->currentPage(), 'last_page' => $forms->lastPage(), 'per_page' => $forms->perPage(), 'total' => $forms->total()]);
     }
     public function store(StoreComplaintFormRequest $request)
     {
